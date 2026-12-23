@@ -29,6 +29,20 @@ class ShouhizeiTest < Minitest::Test
     assert_equal(0.03r, Shouhizei.rate_on(Time.zone.local(1989, 3, 31, 10, 0, 0)))
   end
 
+  def test_reduced_must_be_boolean
+    time = Date.new(2019, 10, 1)
+    assert_equal(0.1r, Shouhizei.rate_on(time, reduced: false))
+    assert_equal(0.08r, Shouhizei.rate_on(time, reduced: true))
+    assert_equal(110, Shouhizei.including(price: 100, time: time, reduced: false))
+    assert_equal(108, Shouhizei.including(price: 100, time: time, reduced: true))
+
+    ['false', 'true', '', 0, 1, nil, :reduced].each do |reduced|
+      error = assert_raises(ArgumentError, reduced.inspect) { Shouhizei.rate_on(time, reduced: reduced) }
+      assert_includes(error.message, reduced.inspect)
+      assert_raises(ArgumentError, reduced.inspect) { Shouhizei.including(price: 100, time: time, reduced: reduced) }
+    end
+  end
+
   def test_rate_list_is_private_and_frozen
     assert_raises(NoMethodError) { Shouhizei.rate_list }
 

@@ -47,6 +47,8 @@ Shouhizei.rate_on # Returns the current consumption tax
  => (1/10)
 ```
 
+`reduced` must be `true` or `false`. Any other value (e.g. `'false'`, `0` or `nil`) raises `ArgumentError`.
+
 This considers local timezone and changes to `'Asia/Tokyo'` by using `ActiveSupport::TimeWithZone#in_time_zone` .
 
 ```ruby
