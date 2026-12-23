@@ -1,5 +1,8 @@
 require 'shouhizei/version'
 require 'yaml'
+# ActiveSupport 6.0 - 7.0 uses Logger without requiring it and fails to load
+# with concurrent-ruby >= 1.3.5, so logger must be required first.
+require 'logger'
 require 'active_support'
 require 'active_support/time'
 
