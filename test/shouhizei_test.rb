@@ -81,6 +81,26 @@ class ShouhizeiTest < Minitest::Test
     assert_raises(ArgumentError) { Shouhizei.including(price: 100, time: nil) }
   end
 
+  def test_invalid_time_raises_argument_error
+    ['2019-09-31', '2019-02-29', '2019-09-31 10:00:00', '2019/09/31', '', ' ', 'foo', '10:00', 20191001, :today].each do |time|
+      error = assert_raises(ArgumentError, time.inspect) { Shouhizei.rate_on(time) }
+      assert_includes(error.message, time.inspect)
+      assert_raises(ArgumentError, time.inspect) { Shouhizei.including(price: 100, time: time) }
+    end
+  end
+
+  def test_time_string_is_converted_to_tokyo_time
+    assert_equal(0.08r, Shouhizei.rate_on('2019-09-30'))
+    assert_equal(0.1r, Shouhizei.rate_on('2019-10-01'))
+    assert_equal(0.08r, Shouhizei.rate_on('2020-02-29', reduced: true))
+    assert_equal(0.08r, Shouhizei.rate_on('2019-09-30 23:59:59'))
+    assert_equal(0.08r, Shouhizei.rate_on('2019-09-30T23:59:59+09:00'))
+    assert_equal(0.1r, Shouhizei.rate_on('2019-10-01T00:00:00+09:00'))
+    assert_equal(0.08r, Shouhizei.rate_on('2019-09-30T14:59:59Z'))
+    assert_equal(0.1r, Shouhizei.rate_on('2019-09-30T15:00:00Z'))
+    assert_equal(0.08r, Shouhizei.rate_on('2019-10-01T00:00:00+10:00'))
+  end
+
   def test_price_calculation_with_setting_when_use
     Time.zone = 'Asia/Tokyo'
     Timecop.freeze(Time.zone.local(2014, 4, 1)) do
