@@ -4,9 +4,9 @@ require 'active_support'
 require 'active_support/time'
 
 module Shouhizei
-  RoundUp = 'Up'
-  RoundDown = 'Down'
-  Round = 'Round'
+  RoundUp = 'Up'.freeze
+  RoundDown = 'Down'.freeze
+  Round = 'Round'.freeze
   ROUNDINGS = [RoundUp, RoundDown, Round].freeze
 
   def self.rate_on(time = Time.current, reduced: false)

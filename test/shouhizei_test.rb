@@ -112,4 +112,28 @@ class ShouhizeiTest < Minitest::Test
   ensure
     Shouhizei.config[:rounding] = Shouhizei::RoundDown
   end
+
+  def test_rounding_constants_are_frozen
+    original_rounding = Shouhizei.config[:rounding]
+    time = Date.new(2020, 1, 1)
+
+    [Shouhizei::RoundUp, Shouhizei::RoundDown, Shouhizei::Round].each do |rounding|
+      assert_predicate(rounding, :frozen?)
+    end
+    assert_predicate(Shouhizei::ROUNDINGS, :frozen?)
+
+    Shouhizei.config[:rounding] = Shouhizei::RoundDown
+    assert_raises(FrozenError) { Shouhizei.config[:rounding].replace('Up') }
+    refute_equal(Shouhizei::RoundUp, Shouhizei::RoundDown)
+    assert_equal(1, Shouhizei.including(price: 1, time: time, rounding: Shouhizei::RoundDown))
+
+    Shouhizei.config[:rounding] = Shouhizei::RoundUp
+    assert_equal(2, Shouhizei.including(price: 1, time: time))
+    Shouhizei.config[:rounding] = Shouhizei::Round
+    assert_equal(6, Shouhizei.including(price: 5, time: time))
+    Shouhizei.config[:rounding] = Shouhizei::RoundDown
+    assert_equal(1, Shouhizei.including(price: 1, time: time))
+  ensure
+    Shouhizei.config[:rounding] = original_rounding
+  end
 end
