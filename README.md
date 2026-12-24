@@ -25,6 +25,10 @@ Or install it yourself as:
 You can get Japanese consumption tax rate like below.
 
 ```ruby
+require 'shouhizei'
+
+Time.zone = 'Asia/Tokyo' # Outside Rails, set Time.zone before calling Time.zone.local
+
 Shouhizei.rate_on(Time.zone.local(1989, 3, 31))
  => (0/1)
 
