@@ -24,5 +24,6 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "rake", ">= 12.3.3"
   spec.add_development_dependency "timecop", "~> 0.9.1"
 
-  spec.add_dependency "activesupport", ">= 5.0.0"
+  spec.add_dependency "activesupport", ">= 5.0.2"
+  spec.add_dependency "logger"
 end
