@@ -2,6 +2,16 @@ require 'test_helper'
 require 'timecop'
 
 class ShouhizeiTest < Minitest::Test
+  def setup
+    @original_zone = Time.zone
+    @original_rounding = Shouhizei.config[:rounding]
+  end
+
+  def teardown
+    Time.zone = @original_zone
+    Shouhizei.config[:rounding] = @original_rounding
+  end
+
   def test_rate_on_accepts_various_time_types
     assert_equal(0.08r, Shouhizei.rate_on(Date.new(2019, 9, 30)))
     assert_equal(0.1r, Shouhizei.rate_on(Date.new(2019, 10, 1)))
@@ -56,6 +66,12 @@ class ShouhizeiTest < Minitest::Test
     assert_raises(FrozenError) { rate_list[Date.new(2019, 10, 1)]['default'] = '0.5' }
     assert_raises(FrozenError) { rate_list[Date.new(2030, 1, 1)] = { 'default' => '0.5' } }
     assert_equal(0.1r, Shouhizei.rate_on(Time.utc(2020, 1, 1)))
+  end
+
+  def test_default_rounding_is_round_down
+    assert_equal(Shouhizei::RoundDown, Shouhizei.config[:rounding])
+    assert_equal(16, Shouhizei.including(price: 15, time: Date.new(2019, 10, 1)))
+    assert_equal(16, Shouhizei.including(price: 15, time: Date.new(2019, 10, 1), reduced: true))
   end
 
   def test_price_calculation
