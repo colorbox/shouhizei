@@ -16,6 +16,10 @@ module Shouhizei
     raise ArgumentError, 'time must not be nil' if time.nil?
 
     date = time.in_time_zone('Asia/Tokyo').to_date
+    unless [true, false].include?(reduced)
+      raise ArgumentError, "reduced must be true or false: #{reduced.inspect}"
+    end
+
     rate_list.reverse_each do |key_date, rate|
       rate_key = reduced && rate['reduced'] ? 'reduced' : 'default'
 
