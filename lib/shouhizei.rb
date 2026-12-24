@@ -13,7 +13,7 @@ module Shouhizei
   ROUNDINGS = [RoundUp, RoundDown, Round].freeze
 
   def self.rate_on(time = Time.current, reduced: false)
-    raise ArgumentError, 'time must not be nil' if time.nil?
+    validate_time!(time)
 
     date = time.in_time_zone('Asia/Tokyo').to_date
     unless [true, false].include?(reduced)
@@ -55,4 +55,16 @@ module Shouhizei
     end
   end
   private_class_method :rate_list
+
+  def self.validate_time!(time)
+    raise ArgumentError, 'time must not be nil' if time.nil?
+    raise ArgumentError, "invalid time: #{time.inspect}" unless time.respond_to?(:in_time_zone)
+    return unless time.is_a?(String)
+
+    year, month, day = Date._parse(time).values_at(:year, :mon, :mday)
+    return if year && month && day && Date.valid_date?(year, month, day)
+
+    raise ArgumentError, "invalid time: #{time.inspect}"
+  end
+  private_class_method :validate_time!
 end
